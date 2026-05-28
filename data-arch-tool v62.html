@@ -1,0 +1,1065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Data Management Tool</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,sans-serif;font-size:14px;background:#f5f5f2;color:#1a1a18;min-height:100vh}
+:root{--cb:rgba(0,0,0,.12);--cbg:#fff;--cbg2:#f5f5f2;--ct:#1a1a18;--cm:#6b6a65;--cp:#534AB7;--cte:#0F6E56;--ca:#BA7517;--cbl:#185FA5;--cr:#A32D2D;--cg:#3B6D11;--r:8px;--rl:12px}
+@media(prefers-color-scheme:dark){:root{--cb:rgba(255,255,255,.12);--cbg:#1e1e1c;--cbg2:#2c2c2a;--ct:#e8e6dc;--cm:#9c9a92;--cp:#AFA9EC;--cte:#5DCAA5;--ca:#EF9F27;--cbl:#85B7EB;--cr:#F09595;--cg:#97C459}}
+.app{display:grid;grid-template-rows:auto 1fr;height:100vh}
+nav{display:flex;align-items:center;border-bottom:.5px solid var(--cb);background:var(--cbg);padding:0 16px;flex-wrap:wrap}
+.nlg{font-size:13px;font-weight:500;color:var(--cp);padding:12px 0;margin-right:16px}
+.ntab{padding:12px 14px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;color:var(--cm);white-space:nowrap}
+.ntab.active{border-bottom-color:var(--cp);color:var(--cp);font-weight:500}
+.ntab:hover:not(.active){color:var(--ct)}
+.nsp{flex:1}
+.nbtn{padding:6px 12px;font-size:12px;border:.5px solid var(--cb);border-radius:var(--r);background:transparent;color:var(--ct);cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px;margin-left:4px}
+.nbtn:hover{background:var(--cbg2)}
+.main{display:grid;grid-template-columns:300px 1fr;overflow:hidden;height:100%}
+.sb{border-right:.5px solid var(--cb);background:var(--cbg);overflow-y:auto}
+.ct{overflow-y:auto;padding:20px;background:var(--cbg2)}
+.sh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;cursor:pointer;font-size:12px;font-weight:500;color:var(--cm);text-transform:uppercase;letter-spacing:.04em;border-bottom:.5px solid var(--cb)}
+.sh:hover{background:var(--cbg2)}
+.sh .cv{transition:transform .2s;font-size:10px}
+.sh.open .cv{transform:rotate(90deg)}
+.sbdy{padding:10px 12px;display:none;border-bottom:.5px solid var(--cb)}
+.sbdy.open{display:block}
+.ig{margin-bottom:10px}
+.ig label{display:block;font-size:12px;color:var(--cm);margin-bottom:4px}
+.ig input,.ig select,.ig textarea{width:100%;padding:6px 8px;font-size:13px;border:.5px solid var(--cb);border-radius:var(--r);background:var(--cbg);color:var(--ct);font-family:inherit}
+.ig textarea{resize:vertical;min-height:52px}
+.ig input:focus,.ig select:focus,.ig textarea:focus{outline:none;border-color:var(--cp)}
+.btn{padding:6px 10px;font-size:12px;border-radius:var(--r);cursor:pointer;border:.5px solid var(--cb);background:transparent;color:var(--ct);font-family:inherit;display:inline-flex;align-items:center;gap:5px}
+.btn:hover{background:var(--cbg2)}
+.btn.pri{background:var(--cp);color:#fff;border-color:var(--cp)}
+.btn.pri:hover{opacity:.88}
+.btn.pri:disabled{opacity:.5;cursor:not-allowed}
+.btn.sm{padding:4px 8px;font-size:11px}
+.btn.dn{border-color:var(--cr);color:var(--cr)}
+.btn.fw{width:100%;justify-content:center}
+.upframe{border:1.5px solid var(--cp);border-radius:var(--rl);padding:12px;margin-bottom:10px;background:color-mix(in srgb,var(--cp) 4%,var(--cbg))}
+.upframe-title{font-size:11px;font-weight:500;color:var(--cp);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.upbox{border:1.5px dashed var(--cb);border-radius:var(--r);padding:12px;text-align:center;font-size:12px;color:var(--cm);background:var(--cbg);transition:border-color .15s}
+.upbox.drag{border-color:var(--cp);color:var(--cp)}
+.upl-btn{display:inline-flex;align-items:center;gap:5px;padding:6px 12px;font-size:12px;border:.5px solid var(--cb);border-radius:var(--r);background:var(--cbg);color:var(--ct);cursor:pointer;margin-top:6px;font-family:inherit}
+.upl-btn:hover{border-color:var(--cp);color:var(--cp)}
+.file-info{display:flex;align-items:center;gap:8px;padding:7px 10px;background:color-mix(in srgb,var(--cte) 10%,transparent);border:.5px solid var(--cte);border-radius:var(--r);margin:8px 0;font-size:12px}
+.file-info span{flex:1;color:var(--cte);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file-info a{color:var(--cm);cursor:pointer;font-size:11px;white-space:nowrap}
+.run-status{font-size:11px;min-height:16px;margin:4px 0 6px;padding:0 2px}
+.div{font-size:11px;color:var(--cm);text-align:center;margin:8px 0}
+.oi{display:flex;align-items:center;justify-content:space-between;padding:5px 6px;border-radius:6px;cursor:pointer;font-size:13px}
+.oi:hover{background:var(--cbg2)}
+.oi.sel{background:color-mix(in srgb,var(--cp) 12%,transparent)}
+.badge{font-size:10px;padding:2px 6px;border-radius:9px;font-weight:500}
+.bc{background:color-mix(in srgb,var(--cp) 15%,transparent);color:var(--cp)}
+.bl{background:color-mix(in srgb,var(--cte) 15%,transparent);color:var(--cte)}
+.tbar{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.sw{flex:1;min-width:140px;position:relative}
+.sw i{position:absolute;left:8px;top:50%;transform:translateY(-50%);color:var(--cm);font-size:15px;pointer-events:none}
+.sw input{width:100%;padding:6px 8px 6px 28px;border:.5px solid var(--cb);border-radius:var(--r);background:var(--cbg);color:var(--ct);font-size:13px;font-family:inherit}
+.sw input:focus{outline:none;border-color:var(--cp)}
+.fs{padding:6px 8px;border:.5px solid var(--cb);border-radius:var(--r);background:var(--cbg);color:var(--ct);font-size:12px;font-family:inherit}
+.vt{display:flex;border:.5px solid var(--cb);border-radius:var(--r);overflow:hidden}
+.vt button{padding:6px 10px;border:none;background:transparent;cursor:pointer;color:var(--cm);font-size:14px}
+.vt button.active{background:var(--cp);color:#fff}
+#gc{background:var(--cbg);border:.5px solid var(--cb);border-radius:var(--rl);position:relative;height:460px;overflow:hidden}
+#gs{width:100%;height:100%}
+.es{text-align:center;padding:48px 24px;color:var(--cm);position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.es h3{font-size:15px;font-weight:500;margin-bottom:6px;color:var(--ct)}
+.dtb{width:100%;border-collapse:collapse;font-size:13px;background:var(--cbg);border-radius:var(--rl);overflow:hidden;border:.5px solid var(--cb)}
+.dtb th{padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;letter-spacing:.04em;border-bottom:.5px solid var(--cb);background:var(--cbg2)}
+.dtb td{padding:8px 12px;border-bottom:.5px solid var(--cb);vertical-align:top}
+.dtb tr:last-child td{border-bottom:none}
+.dtb tr.cl:hover td{background:color-mix(in srgb,var(--cp) 5%,transparent);cursor:pointer}
+.cb2{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:11px;font-weight:500;color:#fff}
+.bps{display:flex;gap:3px}
+.bp{font-size:11px;padding:1px 6px;border-radius:9px;font-weight:500}
+.bb{background:color-mix(in srgb,var(--cbl) 15%,transparent);color:var(--cbl)}
+.bi{background:color-mix(in srgb,var(--cg) 15%,transparent);color:var(--cg)}
+.bv{background:color-mix(in srgb,var(--ca) 15%,transparent);color:var(--ca)}
+.dp{background:var(--cbg);border:.5px solid var(--cb);border-radius:var(--rl);padding:18px;margin-top:14px}
+.dp h2{font-size:16px;font-weight:500;margin-bottom:4px}
+.dp .sub{font-size:12px;color:var(--cm);margin-bottom:14px}
+.dg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.df{background:var(--cbg2);border-radius:var(--r);padding:10px 12px}
+.df label{font-size:11px;color:var(--cm);display:block;margin-bottom:3px;text-transform:uppercase;letter-spacing:.03em}
+.ed{background:transparent;border:none;font-size:13px;font-weight:500;color:var(--ct);width:100%;font-family:inherit}
+.ed:focus{outline:none;border-bottom:1px solid var(--cp)}
+.str{font-size:12px;font-weight:500;color:var(--cm);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 8px}
+.ri{display:flex;align-items:center;gap:6px;padding:5px 8px;border-radius:6px;background:var(--cbg2);margin-bottom:4px;font-size:12px}
+.rt{font-size:10px;padding:2px 6px;border-radius:9px;background:color-mix(in srgb,var(--cp) 12%,transparent);color:var(--cp);font-weight:500}
+.dtr{display:flex;border-bottom:.5px solid var(--cb);margin-bottom:12px}
+.dt{padding:6px 12px;font-size:12px;cursor:pointer;color:var(--cm);border-bottom:2px solid transparent}
+.dt.active{color:var(--cp);border-bottom-color:var(--cp);font-weight:500}
+.dtc{display:none}
+.dtc.active{display:block}
+.nr{font-size:11px;color:var(--cm);padding:6px 8px;border-left:2px solid var(--cb);margin-top:8px;line-height:1.5}
+.be{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.bs label{font-size:11px;color:var(--cm);display:block;margin-bottom:3px}
+.bs select{width:100%;padding:4px 6px;border:.5px solid var(--cb);border-radius:6px;font-size:12px;background:var(--cbg);color:var(--ct);font-family:inherit}
+.etb{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+.etb th{padding:5px 8px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);border-bottom:.5px solid var(--cb)}
+.etb td{padding:5px 8px;border-bottom:.5px solid var(--cb)}
+.etb tr:last-child td{border-bottom:none}
+.tag{display:inline-block;font-size:11px;padding:2px 7px;border-radius:9px;background:var(--cbg2);border:.5px solid var(--cb);color:var(--cm);margin:1px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="app">
+<nav>
+  <span class="nlg">&#9670; Data Management Tool</span>
+  <span class="ntab active" id="tab-model">Model view</span>
+  <span class="ntab" id="tab-dict">Dictionary</span>
+  <span class="nsp"></span>
+  <button class="nbtn" id="btn-save"><i class="ti ti-device-floppy"></i> Save</button>
+  <button class="nbtn" id="btn-export-json"><i class="ti ti-file-export"></i> Export JSON</button>
+  <label class="nbtn" style="cursor:pointer"><i class="ti ti-folder-open"></i> Load<input type="file" id="load-input" accept=".json" style="display:none"/></label>
+  <button class="nbtn" id="btn-csv"><i class="ti ti-download"></i> Export CSV</button>
+</nav>
+<div class="main">
+<aside class="sb">
+  <div class="sh open" id="sh-import"><span>Import ArchiMate XML</span><span class="cv">&#9656;</span></div>
+  <div class="sbdy open">
+    <div class="upframe">
+      <div class="upframe-title"><i class="ti ti-file-type-xml" style="font-size:14px"></i> ArchiMate XML (CDM + LDM)</div>
+      <div class="upbox" id="ub-xml">
+        <i class="ti ti-cloud-upload" style="font-size:22px;display:block;margin-bottom:4px"></i>
+        <div style="margin-bottom:2px">Drag &amp; drop ArchiMate XML here</div>
+        <div style="font-size:11px;color:var(--cm)">BusinessObject → CDM &nbsp;·&nbsp; DataObject → LDM</div>
+        <label class="upl-btn">
+          <i class="ti ti-upload"></i> Choose file
+          <input type="file" id="xml-input" accept=".xml,.archimate" style="display:none"/>
+        </label>
+      </div>
+      <div class="file-info" id="fi-xml" style="display:none">
+        <i class="ti ti-file-check" style="color:var(--cte);font-size:16px"></i>
+        <span id="fn-xml"></span>
+        <a id="btn-clear-file"><i class="ti ti-x"></i> Remove</a>
+      </div>
+      <div class="run-status" id="st-xml"></div>
+      <div id="plot-btns" style="display:none;margin-top:4px">
+        <button class="btn pri fw" id="pb-both"><i class="ti ti-player-play"></i> Create CDM &amp; LDM</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sh" id="sh-cdm"><span>Add CDM manually</span><span class="cv">&#9656;</span></div>
+  <div class="sbdy">
+    <div class="ig"><label>Business object name</label><input id="c-n" placeholder="e.g. Customer"/></div>
+    <div class="ig"><label>Definition (DMBOK)</label><textarea id="c-d" placeholder="Formal definition…"></textarea></div>
+    <div class="ig"><label>Linked business process</label><input id="c-p" placeholder="e.g. Order management"/></div>
+    <div class="ig"><label>Data owner</label><input id="c-o" placeholder="e.g. CRM owner"/></div>
+    <div class="ig"><label>Data criticality (1–5, NORA)</label>
+      <select id="c-c">
+        <option value="">Select…</option>
+        <option value="1">1 – Low</option><option value="2">2 – Low-medium</option>
+        <option value="3">3 – Medium</option><option value="4">4 – High</option><option value="5">5 – Critical</option>
+      </select>
+    </div>
+    <div class="ig"><label>Business rules <span style="font-size:10px;color:var(--cm)">(optional)</span></label><textarea id="c-r" placeholder="e.g. A Customer must have one Contract."></textarea></div>
+    <div class="ig"><label>NORA classification</label>
+      <select id="c-no"><option value="">Select…</option><option>Openbaar</option><option>Intern</option><option>Vertrouwelijk</option><option>Geheim</option></select>
+    </div>
+    <div class="str">BIV score <span style="font-size:10px;color:var(--ca);font-weight:400">(auto-suggested)</span></div>
+    <div class="be">
+      <div class="bs"><label>B</label><select id="c-b"><option>1</option><option>2</option><option selected>3</option></select></div>
+      <div class="bs"><label>I</label><select id="c-i"><option>1</option><option>2</option><option selected>3</option></select></div>
+      <div class="bs"><label>V</label><select id="c-v"><option>1</option><option selected>2</option><option>3</option></select></div>
+    </div>
+    <div class="ig" style="margin-top:8px"><label>UML relation to</label><input id="c-rt" placeholder="e.g. Order"/></div>
+    <div class="ig"><label>UML relation type</label>
+      <select id="c-rty"><option value="Association">Association ——</option><option value="Aggregation">Aggregation ◇</option><option value="Composition">Composition ◆</option><option value="Generalization">Generalization △</option><option value="Dependency">Dependency - -></option></select>
+    </div>
+    <div class="ig"><label>Multiplicity</label><input id="c-m" placeholder="e.g. 1..*"/></div>
+    <button class="btn pri" id="btn-add-cdm"><i class="ti ti-plus"></i> Add object</button>
+  </div>
+
+  <div class="sh" id="sh-ldm"><span>Add LDM manually</span><span class="cv">&#9656;</span></div>
+  <div class="sbdy">
+    <div class="ig"><label>Entity name</label><input id="l-n" placeholder="e.g. CustomerProfile"/></div>
+    <div class="ig"><label>Realizes CDM object</label><input id="l-l" placeholder="e.g. Customer"/></div>
+    <div class="ig"><label>Definition</label><textarea id="l-d" placeholder="Technical definition…"></textarea></div>
+    <div class="str">Attributes</div>
+    <div id="al" style="margin-bottom:6px"></div>
+    <div style="display:grid;grid-template-columns:1fr 76px 76px auto;gap:4px;align-items:end;margin-bottom:8px">
+      <input id="a-n" placeholder="Attribute" style="padding:5px 7px;border:.5px solid var(--cb);border-radius:6px;font-size:12px;background:var(--cbg);color:var(--ct);font-family:inherit"/>
+      <select id="a-t" style="padding:5px 6px;border:.5px solid var(--cb);border-radius:6px;font-size:12px;background:var(--cbg);color:var(--ct);font-family:inherit">
+        <option>String</option><option>Integer</option><option>Decimal</option><option>Boolean</option><option>Date</option><option>DateTime</option><option>UUID</option><option>Enum</option>
+      </select>
+      <input id="a-f" placeholder="Format" style="padding:5px 7px;border:.5px solid var(--cb);border-radius:6px;font-size:12px;background:var(--cbg);color:var(--ct);font-family:inherit"/>
+      <button class="btn sm" id="btn-add-attr"><i class="ti ti-plus"></i></button>
+    </div>
+    <div class="ig"><label>UML relation to</label><input id="l-rt" placeholder="e.g. CustomerContact"/></div>
+    <div class="ig"><label>UML relation type</label>
+      <select id="l-rty"><option value="Association">Association</option><option value="Aggregation">Aggregation</option><option value="Composition">Composition</option><option value="Generalization">Generalization</option><option value="Realization">Realization - -△</option></select>
+    </div>
+    <div class="ig"><label>Multiplicity</label><input id="l-m" placeholder="e.g. 1..*"/></div>
+    <button class="btn pri" id="btn-add-ldm"><i class="ti ti-plus"></i> Add entity</button>
+  </div>
+
+  <div class="sh open" id="sh-reg"><span>Model registry</span><span class="cv">&#9656;</span></div>
+  <div class="sbdy open" id="reg" style="padding:8px;max-height:260px;overflow-y:auto">
+    <div style="font-size:12px;color:var(--cm);padding:6px 4px">No objects yet.</div>
+  </div>
+</aside>
+
+<section class="ct">
+  <div class="tbar" id="graph-toolbar">
+    <div class="sw"><i class="ti ti-search"></i><input id="si" placeholder="Search…"/></div>
+    <select class="fs" id="fc"><option value="">All criticality</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+    <select class="fs" id="ft"><option value="">CDM + LDM</option><option value="cdm">CDM only</option><option value="ldm">LDM only</option></select>
+    <div class="vt">
+      <button class="active" id="bg" title="Graph"><i class="ti ti-topology-star-3"></i></button>
+      <button id="bt" title="Table"><i class="ti ti-table"></i></button>
+    </div>
+  </div>
+  <div id="gv">
+    <div id="gc"><svg id="gs"></svg>
+      <div class="es" id="ge"><h3>No objects yet</h3><p>Upload an ArchiMate XML and click<br><strong>Create CDM &amp; LDM</strong>, or add manually.</p></div>
+    </div>
+  </div>
+  <div id="tv" style="display:none">
+    <table class="dtb"><thead><tr><th>Name</th><th>Type</th><th>Definition</th><th>Owner</th><th>Process</th><th>Crit.</th><th>BIV</th><th>NORA</th></tr></thead>
+    <tbody id="tbd"></tbody></table>
+  </div>
+  <div id="dict-view" style="display:none">
+    <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap;padding:12px 14px;background:var(--cbg);border:.5px solid var(--cb);border-radius:var(--rl)">
+      <div class="sw" style="flex:2;min-width:200px"><i class="ti ti-search"></i>
+        <input id="dict-search" placeholder="Search name, definition, owner, process, rules…"
+          style="width:100%;padding:6px 8px 6px 28px;border:.5px solid var(--cb);border-radius:var(--r);background:var(--cbg);color:var(--ct);font-size:13px;font-family:inherit"/>
+      </div>
+      <select class="fs" id="dict-ft"><option value="">CDM + LDM</option><option value="cdm">CDM only</option><option value="ldm">LDM only</option></select>
+      <select class="fs" id="dict-fc"><option value="">All criticality</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+      <select class="fs" id="dict-nora"><option value="">All NORA</option><option>Openbaar</option><option>Intern</option><option>Vertrouwelijk</option><option>Geheim</option></select>
+      <span id="dict-count" style="font-size:12px;color:var(--cm)"></span>
+    </div>
+    <div style="overflow-x:auto;background:var(--cbg);border:.5px solid var(--cb);border-radius:var(--rl)">
+      <table style="width:100%;border-collapse:collapse;font-size:13px">
+        <thead><tr style="background:var(--cbg2)">
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;border-bottom:.5px solid var(--cb);min-width:140px">Name</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;border-bottom:.5px solid var(--cb)">Layer</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;border-bottom:.5px solid var(--cb);min-width:200px">Definition</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;border-bottom:.5px solid var(--cb);min-width:130px">Business process</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;border-bottom:.5px solid var(--cb);min-width:120px">Data owner</th>
+          <th style="padding:8px 12px;text-align:center;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;border-bottom:.5px solid var(--cb)">Crit.</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;border-bottom:.5px solid var(--cb)">BIV</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;border-bottom:.5px solid var(--cb)">NORA</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;border-bottom:.5px solid var(--cb);min-width:160px">Business rules</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;border-bottom:.5px solid var(--cb);min-width:110px">CDM link</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;border-bottom:.5px solid var(--cb);min-width:180px">Attributes</th>
+          <th style="padding:8px 12px;text-align:left;font-size:11px;font-weight:500;color:var(--cm);text-transform:uppercase;border-bottom:.5px solid var(--cb)">Actions</th>
+        </tr></thead>
+        <tbody id="dict-body"><tr><td colspan="12" style="text-align:center;padding:32px;color:var(--cm)">Open the Dictionary tab to view records.</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <div id="da"></div>
+</section>
+</div>
+</div>
+
+<script>
+(function() {
+'use strict';
+
+// ── State ────────────────────────────────────────────────────────────────────
+var CDM = [], LDM = [], attrs = [], selId = null, vm = 'graph';
+var xmlRaw = null;
+var isSample = { cdm: true, ldm: true };
+
+// ── Utilities ────────────────────────────────────────────────────────────────
+function $(id) { return document.getElementById(id); }
+function gv(id) { var el = $(id); return el ? el.value.trim() : ''; }
+function uid() { return Math.random().toString(36).slice(2, 9); }
+
+function suggestBIV(c) {
+  c = parseInt(c) || 1;
+  return { b: c >= 4 ? 3 : c >= 2 ? 2 : 1, i: c >= 3 ? 3 : c >= 2 ? 2 : 1, v: c >= 5 ? 3 : c >= 4 ? 3 : c >= 3 ? 2 : 1 };
+}
+
+function setStatus(html, col) {
+  var el = $('st-xml');
+  el.innerHTML = html;
+  el.style.color = col || 'var(--cm)';
+}
+
+function showToast(msg, isError) {
+  var t = $('toast');
+  if (!t) {
+    t = document.createElement('div');
+    t.id = 'toast';
+    t.style.cssText = 'position:fixed;bottom:24px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:8px;font-size:13px;font-family:system-ui;z-index:9999;pointer-events:none;transition:opacity .3s;box-shadow:0 4px 16px rgba(0,0,0,.15)';
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.background = isError ? '#A32D2D' : '#1a1a18';
+  t.style.color = '#fff';
+  t.style.opacity = '1';
+  clearTimeout(t._to);
+  t._to = setTimeout(function() { t.style.opacity = '0'; }, 3000);
+}
+
+// ── Sidebar toggles ──────────────────────────────────────────────────────────
+function toggleS(hdr) {
+  hdr.classList.toggle('open');
+  hdr.nextElementSibling.classList.toggle('open');
+}
+
+// ── Tab switching ────────────────────────────────────────────────────────────
+function setTab(isDict) {
+  $('tab-model').classList.toggle('active', !isDict);
+  $('tab-dict').classList.toggle('active', isDict);
+  $('graph-toolbar').style.display = isDict ? 'none' : 'flex';
+  $('gv').style.display = isDict ? 'none' : (vm === 'graph' ? 'block' : 'none');
+  $('tv').style.display = isDict ? 'none' : (vm === 'table' ? 'block' : 'none');
+  $('dict-view').style.display = isDict ? 'block' : 'none';
+  $('da').style.display = isDict ? 'none' : 'block';
+  if (isDict) renderDictionary();
+}
+
+function setVM(m) {
+  vm = m;
+  $('gv').style.display = m === 'graph' ? 'block' : 'none';
+  $('tv').style.display = m === 'table' ? 'block' : 'none';
+  $('bg').classList.toggle('active', m === 'graph');
+  $('bt').classList.toggle('active', m === 'table');
+  renderAll();
+}
+
+// ── File handling ────────────────────────────────────────────────────────────
+function readFile(file) {
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    xmlRaw = e.target.result;
+    $('fi-xml').style.display = 'flex';
+    $('fn-xml').textContent = file.name + ' (' + (file.size / 1024).toFixed(1) + ' KB)';
+    $('plot-btns').style.display = 'block';
+    setStatus('File ready — click <strong>Create CDM &amp; LDM</strong>.', 'var(--cm)');
+  };
+  reader.onerror = function() { setStatus('Could not read file.', 'var(--cr)'); };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function clearFile() {
+  xmlRaw = null;
+  $('fi-xml').style.display = 'none';
+  $('plot-btns').style.display = 'none';
+  $('fn-xml').textContent = '';
+  setStatus('', 'var(--cm)');
+  selId = null;
+  $('da').innerHTML = '';
+  renderAll();
+}
+
+// ── XML helpers ──────────────────────────────────────────────────────────────
+function getName(el) {
+  for (var i = 0; i < el.children.length; i++) {
+    if (el.children[i].localName === 'name') return el.children[i].textContent.trim();
+  }
+  return el.getAttribute('name') || null;
+}
+
+function getType(el) {
+  return el.getAttribute('xsi:type')
+    || el.getAttributeNS('http://www.w3.org/2001/XMLSchema-instance', 'type')
+    || el.getAttribute('type')
+    || el.localName || '';
+}
+
+// ── Plot XML ─────────────────────────────────────────────────────────────────
+function plotXML() {
+  if (!xmlRaw) { setStatus('No file loaded.', 'var(--cr)'); return; }
+  var btn = $('pb-both');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="ti ti-loader" style="animation:spin .8s linear infinite"></i> Importing…';
+
+  try {
+    var parser = new DOMParser();
+    var doc = parser.parseFromString(xmlRaw, 'text/xml');
+    if (doc.querySelector('parsererror')) {
+      setStatus('XML parse error — check file format.', 'var(--cr)');
+      resetBtn(); return;
+    }
+
+    var all = Array.from(doc.getElementsByTagName('*'));
+
+    var idMap = {};
+    all.forEach(function(el) {
+      var id = el.getAttribute('identifier') || el.getAttribute('id');
+      var n = getName(el);
+      if (id && n) idMap[id] = n;
+    });
+
+    var PROC_TYPES = ['BusinessProcess', 'BusinessFunction', 'BusinessEvent', 'BusinessService'];
+    var procNames = {};
+    all.forEach(function(el) {
+      var t = getType(el), n = getName(el);
+      if (n && PROC_TYPES.some(function(p) { return t === p || t.endsWith(':' + p); })) {
+        procNames[n] = true;
+      }
+    });
+
+    var xmlRels = [];
+    all.filter(function(el) { return el.localName === 'relationship'; }).forEach(function(rel) {
+      var src = rel.getAttribute('source') || '';
+      var tgt = rel.getAttribute('target') || '';
+      var t = getType(rel);
+      var sn = idMap[src], tn = idMap[tgt];
+      if (sn && tn) {
+        var rt = 'Association';
+        if (t.includes('Composition')) rt = 'Composition';
+        else if (t.includes('Aggregation')) rt = 'Aggregation';
+        else if (t.includes('Specializ') || t.includes('Generaliz')) rt = 'Generalization';
+        else if (t.includes('Realization')) rt = 'Realization';
+        else if (t.includes('Dependency') || t.includes('Influence')) rt = 'Dependency';
+        xmlRels.push({ src: sn, tgt: tn, type: rt });
+      }
+    });
+
+    var cdmEls = all.filter(function(el) {
+      var t = getType(el);
+      return getName(el) && (t === 'BusinessObject' || t.endsWith(':BusinessObject'));
+    });
+    var ldmEls = all.filter(function(el) {
+      var t = getType(el);
+      return getName(el) && (t === 'DataObject' || t.endsWith(':DataObject'));
+    });
+
+    function dedup(arr) {
+      var seen = new Set();
+      return arr.filter(function(el) {
+        var n = getName(el);
+        if (!n || seen.has(n)) return false;
+        seen.add(n); return true;
+      });
+    }
+
+    CDM = []; isSample.cdm = false;
+    dedup(cdmEls).forEach(function(el) {
+      var name = getName(el);
+      var proc = '';
+      xmlRels.forEach(function(r) {
+        if (r.src === name && procNames[r.tgt]) proc = r.tgt;
+        if (r.tgt === name && procNames[r.src]) proc = r.src;
+      });
+      var rels = xmlRels.filter(function(r) { return r.src === name; }).map(function(r) { return { to: r.tgt, type: r.type, mult: '' }; });
+      CDM.push({ id: uid(), name: name, def: '', proc: proc, owner: '', crit: '3', nora: '', biv: suggestBIV(3), rules: '', relations: rels });
+    });
+
+    LDM = []; isSample.ldm = false;
+    dedup(ldmEls).forEach(function(el) {
+      var name = getName(el);
+      var rels = xmlRels.filter(function(r) { return r.src === name; }).map(function(r) { return { to: r.tgt, type: r.type, mult: '' }; });
+      var cdmLink = CDM.find(function(c) { return c.name === name; }) ? name : '';
+      LDM.push({ id: uid(), name: name, cdmLink: cdmLink, def: '', attrs: [], relations: rels });
+    });
+
+    selId = null;
+    $('da').innerHTML = '';
+    resetBtn();
+    setStatus('✓ CDM: ' + CDM.length + ' business object' + (CDM.length !== 1 ? 's' : '') + ' · LDM: ' + LDM.length + ' data object' + (LDM.length !== 1 ? 's' : ''), 'var(--cte)');
+    setVM('graph');
+    renderAll();
+    setTimeout(function() { $('gc').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 120);
+
+  } catch (err) {
+    resetBtn();
+    setStatus('Error: ' + err.message, 'var(--cr)');
+  }
+}
+
+function resetBtn() {
+  var b = $('pb-both');
+  b.disabled = false;
+  b.innerHTML = '<i class="ti ti-player-play"></i> Create CDM &amp; LDM';
+}
+
+// ── Manual add ───────────────────────────────────────────────────────────────
+function addAttr() {
+  var n = gv('a-n'); if (!n) return;
+  attrs.push({ name: n, type: gv('a-t') || 'String', fmt: gv('a-f') });
+  $('a-n').value = ''; $('a-f').value = '';
+  renderAttrs();
+}
+
+function renderAttrs() {
+  $('al').innerHTML = attrs.map(function(a, i) {
+    return '<div style="display:flex;align-items:center;gap:4px;margin-bottom:3px;font-size:12px">'
+      + '<span style="flex:1">' + a.name + '</span>'
+      + '<span class="tag">' + a.type + '</span>'
+      + (a.fmt ? '<span class="tag">' + a.fmt + '</span>' : '')
+      + '<button class="btn sm dn" data-i="' + i + '"><i class="ti ti-trash"></i></button>'
+      + '</div>';
+  }).join('');
+  $('al').querySelectorAll('button[data-i]').forEach(function(b) {
+    b.addEventListener('click', function() { attrs.splice(+this.dataset.i, 1); renderAttrs(); });
+  });
+}
+
+function addCDM() {
+  var name = gv('c-n'); if (!name) { alert('Enter a name.'); return; }
+  var relTo = gv('c-rt');
+  CDM.push({ id: uid(), name: name, def: gv('c-d'), proc: gv('c-p'), owner: gv('c-o'),
+    crit: gv('c-c') || '3', nora: gv('c-no'),
+    biv: { b: +gv('c-b'), i: +gv('c-i'), v: +gv('c-v') },
+    rules: gv('c-r'),
+    relations: relTo ? [{ to: relTo, type: gv('c-rty'), mult: gv('c-m') }] : [] });
+  ['c-n','c-d','c-p','c-o','c-r','c-rt','c-m'].forEach(function(id) { if ($(id)) $(id).value = ''; });
+  isSample.cdm = false; renderAll();
+}
+
+function addLDM() {
+  var name = gv('l-n'); if (!name) { alert('Enter a name.'); return; }
+  var relTo = gv('l-rt');
+  LDM.push({ id: uid(), name: name, cdmLink: gv('l-l'), def: gv('l-d'), attrs: attrs.slice(),
+    relations: relTo ? [{ to: relTo, type: gv('l-rty'), mult: gv('l-m') }] : [] });
+  attrs = [];
+  ['l-n','l-l','l-d','l-rt','l-m'].forEach(function(id) { if ($(id)) $(id).value = ''; });
+  renderAttrs(); isSample.ldm = false; renderAll();
+}
+
+// ── Filters ──────────────────────────────────────────────────────────────────
+function filtered() {
+  var q = $('si').value.toLowerCase();
+  var fc = gv('fc'), ft = gv('ft');
+  return {
+    cdm: CDM.filter(function(o) {
+      if (ft === 'ldm') return false;
+      if (fc && o.crit !== fc) return false;
+      if (q && ![o.name,o.def,o.proc,o.owner].some(function(s) { return (s||'').toLowerCase().includes(q); })) return false;
+      return true;
+    }),
+    ldm: LDM.filter(function(e) {
+      if (ft === 'cdm') return false;
+      var lk = CDM.find(function(c) { return c.name === e.cdmLink; });
+      if (fc && (!lk || lk.crit !== fc)) return false;
+      if (q && ![e.name,e.def,e.cdmLink].some(function(s) { return (s||'').toLowerCase().includes(q); })) return false;
+      return true;
+    })
+  };
+}
+
+// ── Render all ───────────────────────────────────────────────────────────────
+function renderAll() {
+  renderReg();
+  if (vm === 'graph') requestAnimationFrame(renderGraph);
+  else renderTable();
+  if (selId) renderDetail(selId);
+}
+
+function renderReg() {
+  var all = CDM.map(function(o) { return { id: o.id, name: o.name, ly: 'cdm' }; })
+    .concat(LDM.map(function(e) { return { id: e.id, name: e.name, ly: 'ldm' }; }));
+  $('reg').innerHTML = all.length
+    ? all.map(function(o) {
+        return '<div class="oi' + (selId === o.id ? ' sel' : '') + '" data-id="' + o.id + '">'
+          + '<span style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + o.name + '</span>'
+          + '<span class="badge ' + (o.ly === 'cdm' ? 'bc' : 'bl') + '">' + o.ly.toUpperCase() + '</span>'
+          + '</div>';
+      }).join('')
+    : '<div style="font-size:12px;color:var(--cm);padding:6px 4px">No objects yet.</div>';
+  $('reg').querySelectorAll('.oi').forEach(function(el) {
+    el.addEventListener('click', function() { pick(this.dataset.id); });
+  });
+}
+
+// ── Graph ────────────────────────────────────────────────────────────────────
+function renderGraph() {
+  var f = filtered();
+  var cdm = f.cdm, ldm = f.ldm;
+  var svg = $('gs'), empty = $('ge');
+  if (!cdm.length && !ldm.length) { empty.style.display = 'block'; svg.innerHTML = ''; return; }
+  empty.style.display = 'none';
+  var W = $('gc').getBoundingClientRect().width || 760, H = 460;
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H);
+  svg.setAttribute('height', H);
+  var nW = 150, nH = 48;
+
+  function row(nodes, y) {
+    if (!nodes.length) return [];
+    var sp = Math.min((W - 40) / nodes.length, 180);
+    var sx = (W - nodes.length * sp) / 2;
+    return nodes.map(function(n, i) { return Object.assign({}, n, { x: sx + i * sp, y: y }); });
+  }
+
+  var cp = row(cdm, 60), lp = row(ldm, cdm.length ? 270 : 60);
+  var ap = cp.concat(lp);
+  var critCol = function(c) { return ({ 1: '#3B6D11', 2: '#639922', 3: '#BA7517', 4: '#D85A30', 5: '#A32D2D' }[c] || '#888'); };
+
+  var lines = '';
+  ap.forEach(function(src) {
+    (src.relations || []).forEach(function(r) {
+      var tgt = ap.find(function(n) { return n.name === r.to; });
+      if (tgt) lines += drawLine(src, tgt, r, nW, nH);
+    });
+    if (src.cdmLink) {
+      var tgt = cp.find(function(n) { return n.name === src.cdmLink; });
+      if (tgt) {
+        var x1 = src.x + nW/2, y1 = src.y, x2 = tgt.x + nW/2, y2 = tgt.y + nH;
+        lines += '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="#9c9a92" stroke-width="1" stroke-dasharray="5 3" marker-end="url(#arm)" opacity=".6"/>';
+      }
+    }
+  });
+
+  var lblCDM = cdm.length ? '<text x="' + (W/2) + '" y="22" text-anchor="middle" font-size="11" font-weight="500" fill="#9c9a92" font-family="system-ui">CONCEPTUAL MODEL — Business Objects</text>' : '';
+  var ldmZoneY = cdm.length ? 252 : 60;
+  var ldmZone = '';
+  if (ldm.length) {
+    ldmZone = '<text x="' + (W/2) + '" y="' + (ldmZoneY - 14) + '" text-anchor="middle" font-size="11" font-weight="500" fill="#9c9a92" font-family="system-ui">LOGICAL MODEL — Data Objects</text>';
+  } else if (cdm.length) {
+    ldmZone = '<rect x="20" y="' + ldmZoneY + '" width="' + (W-40) + '" height="150" rx="10" fill="none" stroke="#9c9a92" stroke-width="1" stroke-dasharray="6 4" opacity=".35"/>'
+      + '<text x="' + (W/2) + '" y="' + (ldmZoneY-14) + '" text-anchor="middle" font-size="11" font-weight="500" fill="#9c9a92" font-family="system-ui">LOGICAL MODEL — Data Objects</text>'
+      + '<text x="' + (W/2) + '" y="' + (ldmZoneY+68) + '" text-anchor="middle" font-size="13" fill="#9c9a92" font-family="system-ui" opacity=".5">No data objects yet</text>'
+      + '<text x="' + (W/2) + '" y="' + (ldmZoneY+88) + '" text-anchor="middle" font-size="11" fill="#9c9a92" font-family="system-ui" opacity=".4">DataObject elements will appear here after import</text>';
+  }
+
+  var watermark = (isSample.cdm || isSample.ldm)
+    ? '<text x="' + (W/2) + '" y="' + (H/2) + '" text-anchor="middle" font-size="22" font-weight="700" fill="#9c9a92" font-family="system-ui" opacity=".1" letter-spacing="6">EXAMPLE</text>'
+    : '';
+
+  var nodes = ap.map(function(n) {
+    var isCDM = !!CDM.find(function(c) { return c.id === n.id; });
+    var fill = isCDM ? '#EEEDFE' : '#E1F5EE';
+    var stroke = isCDM ? '#7F77DD' : '#1D9E75';
+    var tc = isCDM ? '#3C3489' : '#085041';
+    var sc = isCDM ? '#534AB7' : '#0F6E56';
+    var lbl = n.name.length > 18 ? n.name.slice(0, 17) + '…' : n.name;
+    var sub = isCDM ? (n.owner || 'no owner') : (n.cdmLink || 'no CDM link');
+    var sub2 = sub.length > 20 ? sub.slice(0, 19) + '…' : sub;
+    var sw = selId === n.id ? 2 : 0.8;
+    return '<g data-id="' + n.id + '" style="cursor:pointer">'
+      + '<rect x="' + n.x + '" y="' + n.y + '" width="' + nW + '" height="' + nH + '" rx="8" fill="' + fill + '" stroke="' + stroke + '" stroke-width="' + sw + '"/>'
+      + '<rect x="' + n.x + '" y="' + (n.y+nH-5) + '" width="' + nW + '" height="5" fill="' + critCol(n.crit||3) + '" opacity=".85"/>'
+      + '<text x="' + (n.x+nW/2) + '" y="' + (n.y+16) + '" text-anchor="middle" dominant-baseline="central" font-size="12" font-weight="500" fill="' + tc + '" font-family="system-ui">' + lbl + '</text>'
+      + '<text x="' + (n.x+nW/2) + '" y="' + (n.y+32) + '" text-anchor="middle" dominant-baseline="central" font-size="10" fill="' + sc + '" font-family="system-ui">' + sub2 + '</text>'
+      + '</g>';
+  }).join('');
+
+  svg.innerHTML = '<defs>'
+    + '<marker id="ara" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>'
+    + '<marker id="arm" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="none" stroke="#9c9a92" stroke-width="1.2"/></marker>'
+    + '<marker id="agg" viewBox="0 0 14 10" refX="12" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse"><polygon points="7,1 13,5 7,9 1,5" fill="none" stroke="context-stroke" stroke-width="1.2"/></marker>'
+    + '<marker id="com" viewBox="0 0 14 10" refX="12" refY="5" markerWidth="10" markerHeight="8" orient="auto-start-reverse"><polygon points="7,1 13,5 7,9 1,5" fill="context-stroke" stroke="context-stroke" stroke-width="1.2"/></marker>'
+    + '<marker id="gen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M1 1L9 5L1 9Z" fill="none" stroke="context-stroke" stroke-width="1.2"/></marker>'
+    + '</defs>' + watermark + lblCDM + ldmZone + lines + nodes;
+
+  svg.querySelectorAll('g[data-id]').forEach(function(g) {
+    g.addEventListener('click', function() { pick(this.dataset.id); });
+  });
+}
+
+function drawLine(src, tgt, rel, nW, nH) {
+  var x1 = src.x+nW/2, y1 = src.y+nH/2, x2 = tgt.x+nW/2, y2 = tgt.y+nH/2;
+  var isCDMSrc = !!CDM.find(function(c) { return c.id === src.id; });
+  var col = isCDMSrc ? '#7F77DD' : '#1D9E75';
+  var dash = '', me = 'url(#ara)';
+  if (rel.type === 'Dependency' || rel.type === 'Realization') dash = 'stroke-dasharray="6 3"';
+  if (rel.type === 'Aggregation') me = 'url(#agg)';
+  if (rel.type === 'Composition') me = 'url(#com)';
+  if (rel.type === 'Generalization' || rel.type === 'Realization') me = 'url(#gen)';
+  var lbl = rel.mult ? '<text x="' + ((x1+x2)/2+4) + '" y="' + ((y1+y2)/2-4) + '" font-size="10" fill="' + col + '" font-family="system-ui">' + rel.mult + '</text>' : '';
+  return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '" stroke="' + col + '" stroke-width="1.2" ' + dash + ' marker-end="' + me + '" opacity=".8"/>' + lbl;
+}
+
+// ── Table ────────────────────────────────────────────────────────────────────
+function renderTable() {
+  var f = filtered(); var cdm = f.cdm, ldm = f.ldm;
+  var cc = function(c) { return ({ 1:'#3B6D11',2:'#639922',3:'#BA7517',4:'#D85A30',5:'#A32D2D' }[c] || '#888'); };
+  var rows = '';
+  cdm.forEach(function(o) {
+    rows += '<tr class="cl" data-id="' + o.id + '"><td><strong>' + o.name + '</strong></td><td><span class="badge bc">CDM</span></td>'
+      + '<td style="color:var(--cm);max-width:160px">' + (o.def||'—') + '</td><td>' + (o.owner||'—') + '</td><td>' + (o.proc||'—') + '</td>'
+      + '<td><span class="cb2" style="background:' + cc(o.crit||3) + '">' + (o.crit||3) + '</span></td>'
+      + '<td><div class="bps"><span class="bp bb">B' + o.biv.b + '</span><span class="bp bi">I' + o.biv.i + '</span><span class="bp bv">V' + o.biv.v + '</span></div></td>'
+      + '<td>' + (o.nora||'—') + '</td></tr>';
+  });
+  ldm.forEach(function(e) {
+    var lk = CDM.find(function(c) { return c.name === e.cdmLink; });
+    rows += '<tr class="cl" data-id="' + e.id + '"><td><strong>' + e.name + '</strong></td><td><span class="badge bl">LDM</span></td>'
+      + '<td style="color:var(--cm);max-width:160px">' + (e.def||'—') + '</td><td>' + (lk?lk.owner:'—') + '</td><td>' + (lk?lk.proc:'—') + '</td>'
+      + '<td>' + (lk ? '<span class="cb2" style="background:' + cc(lk.crit||3) + '">' + (lk.crit||3) + '</span>' : '—') + '</td>'
+      + '<td>' + (lk ? '<div class="bps"><span class="bp bb">B' + lk.biv.b + '</span><span class="bp bi">I' + lk.biv.i + '</span><span class="bp bv">V' + lk.biv.v + '</span></div>' : '—') + '</td>'
+      + '<td>' + (lk?lk.nora:'—') + '</td></tr>';
+  });
+  $('tbd').innerHTML = rows || '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--cm)">No objects match the filter.</td></tr>';
+  $('tbd').querySelectorAll('tr[data-id]').forEach(function(tr) {
+    tr.addEventListener('click', function() { pick(this.dataset.id); });
+  });
+}
+
+// ── Dictionary ───────────────────────────────────────────────────────────────
+function renderDictionary() {
+  var q = ($('dict-search') ? $('dict-search').value : '').toLowerCase();
+  var ft = $('dict-ft') ? $('dict-ft').value : '';
+  var fc = $('dict-fc') ? $('dict-fc').value : '';
+  var fn = $('dict-nora') ? $('dict-nora').value : '';
+  var critCol = function(c) { return ({ 1:'#3B6D11',2:'#639922',3:'#BA7517',4:'#D85A30',5:'#A32D2D' }[c] || '#888'); };
+
+  var rows = [];
+  if (ft !== 'ldm') CDM.forEach(function(o) {
+    if (fc && o.crit !== fc) return;
+    if (fn && o.nora !== fn) return;
+    if (q && ![o.name,o.def,o.proc,o.owner,o.rules].some(function(s) { return (s||'').toLowerCase().includes(q); })) return;
+    rows.push({ layer: 'cdm', o: o });
+  });
+  if (ft !== 'cdm') LDM.forEach(function(e) {
+    var lk = CDM.find(function(c) { return c.name === e.cdmLink; });
+    if (fc && (!lk || lk.crit !== fc)) return;
+    if (fn && (!lk || lk.nora !== fn)) return;
+    if (q && ![e.name,e.def,e.cdmLink].concat((e.attrs||[]).map(function(a) { return a.name; })).some(function(s) { return (s||'').toLowerCase().includes(q); })) return;
+    rows.push({ layer: 'ldm', o: e, lk: lk });
+  });
+
+  var cnt = $('dict-count');
+  if (cnt) cnt.textContent = rows.length + ' record' + (rows.length !== 1 ? 's' : '');
+
+  var tbody = $('dict-body');
+  if (!tbody) return;
+  if (!rows.length) {
+    tbody.innerHTML = '<tr><td colspan="12" style="text-align:center;padding:32px;color:var(--cm)">No records match the current filter.</td></tr>';
+    return;
+  }
+
+  tbody.innerHTML = rows.map(function(row) {
+    var layer = row.layer, o = row.o, lk = row.lk;
+    var isCDM = layer === 'cdm';
+    var crit = isCDM ? o.crit : (lk ? lk.crit : '');
+    var biv = isCDM ? o.biv : (lk ? lk.biv : null);
+    var nora = isCDM ? o.nora : (lk ? lk.nora : '');
+    var proc = isCDM ? o.proc : (lk ? lk.proc : '');
+    var owner = isCDM ? o.owner : (lk ? lk.owner : '');
+    var attrs = isCDM ? '—' : ((o.attrs||[]).map(function(a) {
+      return '<span class="tag">' + a.name + '<span style="color:var(--cm)">:' + a.type + (a.fmt?' ('+a.fmt+')':'') + '</span></span>';
+    }).join(' ') || '—');
+    var cdmLink = isCDM ? '—' : (lk ? '<span style="color:var(--cte);font-weight:500">' + lk.name + '</span>' : '<span style="color:var(--cr);font-size:11px">⚠ unlinked</span>');
+    var bivHtml = biv ? '<div class="bps"><span class="bp bb">B' + biv.b + '</span><span class="bp bi">I' + biv.i + '</span><span class="bp bv">V' + biv.v + '</span></div>' : '—';
+    var critHtml = crit ? '<div style="display:flex;justify-content:center"><span class="cb2" style="background:' + critCol(crit) + '">' + crit + '</span></div>' : '—';
+    var editStyle = 'min-height:18px;padding:3px 5px;border-radius:4px;outline:none;font-size:13px;line-height:1.5;';
+    return '<tr style="vertical-align:top;border-bottom:.5px solid var(--cb)">'
+      + '<td style="padding:8px 12px"><div style="font-weight:500">' + o.name + '</div><span class="badge ' + (isCDM?'bc':'bl') + '" style="margin-top:3px;display:inline-block">' + layer.toUpperCase() + '</span></td>'
+      + '<td style="padding:8px 12px;font-size:12px;color:var(--cm)">' + (isCDM?'Business Object':'Data Object') + '</td>'
+      + '<td style="padding:4px 8px"><div contenteditable="true" data-id="' + o.id + '" data-layer="' + layer + '" data-field="def" style="' + editStyle + 'cursor:text">' + (o.def||'') + '</div></td>'
+      + '<td style="padding:4px 8px"><div contenteditable="' + isCDM + '" data-id="' + o.id + '" data-layer="' + layer + '" data-field="proc" style="' + editStyle + (!isCDM?'color:var(--cm);cursor:default':'cursor:text') + '">' + (proc||'') + '</div></td>'
+      + '<td style="padding:4px 8px"><div contenteditable="' + isCDM + '" data-id="' + o.id + '" data-layer="' + layer + '" data-field="owner" style="' + editStyle + (!isCDM?'color:var(--cm);cursor:default':'cursor:text') + '">' + (owner||'') + '</div></td>'
+      + '<td style="padding:8px 12px;text-align:center">' + critHtml + '</td>'
+      + '<td style="padding:8px 12px">' + bivHtml + '</td>'
+      + '<td style="padding:8px 12px;font-size:12px">' + (nora||'—') + '</td>'
+      + '<td style="padding:4px 8px">' + (isCDM ? '<div contenteditable="true" data-id="' + o.id + '" data-layer="' + layer + '" data-field="rules" style="' + editStyle + 'font-size:12px;color:var(--cm);cursor:text">' + (o.rules||'') + '</div>' : '<span style="font-size:12px;color:var(--cm)">—</span>') + '</td>'
+      + '<td style="padding:8px 12px;font-size:12px">' + cdmLink + '</td>'
+      + '<td style="padding:8px 12px;font-size:12px;max-width:200px">' + attrs + '</td>'
+      + '<td style="padding:8px 12px"><div style="display:flex;gap:4px">'
+      + '<button class="btn sm" data-gid="' + o.id + '" title="View in graph"><i class="ti ti-topology-star-3"></i></button>'
+      + '<button class="btn sm dn" data-did="' + o.id + '" data-dlayer="' + layer + '" title="Delete"><i class="ti ti-trash"></i></button>'
+      + '</div></td>'
+      + '</tr>';
+  }).join('');
+
+  // Wire dict events
+  tbody.querySelectorAll('[contenteditable]').forEach(function(el) {
+    el.addEventListener('focus', function() { this.style.background = 'color-mix(in srgb,var(--cp) 8%,transparent)'; });
+    el.addEventListener('blur', function() {
+      this.style.background = '';
+      var id = this.dataset.id, layer = this.dataset.layer, field = this.dataset.field;
+      var val = this.innerText.trim();
+      var arr = layer === 'cdm' ? CDM : LDM;
+      var obj = arr.find(function(x) { return x.id === id; });
+      if (obj) obj[field] = val;
+    });
+  });
+  tbody.querySelectorAll('[data-gid]').forEach(function(btn) {
+    btn.addEventListener('click', function() { goToGraph(this.dataset.gid); });
+  });
+  tbody.querySelectorAll('[data-did]').forEach(function(btn) {
+    btn.addEventListener('click', function() { delFromDict(this.dataset.dlayer, this.dataset.did); });
+  });
+}
+
+function goToGraph(id) {
+  setTab(false);
+  $('tab-model').classList.add('active');
+  setVM('graph');
+  pick(id);
+}
+
+function delFromDict(layer, id) {
+  if (!confirm('Delete this record?')) return;
+  if (layer === 'cdm') CDM = CDM.filter(function(x) { return x.id !== id; });
+  else LDM = LDM.filter(function(x) { return x.id !== id; });
+  renderDictionary(); renderAll();
+}
+
+// ── Detail panel ─────────────────────────────────────────────────────────────
+function pick(id) { selId = id; renderAll(); setTimeout(function() { $('da').scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, 50); }
+
+function renderDetail(id) {
+  var o = CDM.find(function(x) { return x.id === id; });
+  var e = LDM.find(function(x) { return x.id === id; });
+  var el = $('da');
+  if (!o && !e) return;
+
+  if (o) {
+    var linked = LDM.filter(function(x) { return x.cdmLink === o.name; });
+    var bivOpts = function(cur) { return [1,2,3].map(function(v) { return '<option' + (o.biv[cur]===v?' selected':'') + '>' + v + '</option>'; }).join(''); };
+    el.innerHTML = '<div class="dp">'
+      + '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">'
+      + '<div><h2>' + o.name + '</h2><div class="sub"><span class="badge bc">CDM — Business Object</span> DMBOK §5 · NORA</div></div>'
+      + '<button class="btn sm dn" data-del-cdm="' + o.id + '"><i class="ti ti-trash"></i></button></div>'
+      + '<div class="dtr"><span class="dt active" data-tab="dm">Metadata</span><span class="dt" data-tab="dr">Relations</span><span class="dt" data-tab="dl">LDM</span><span class="dt" data-tab="drf">Reference</span></div>'
+      + '<div id="dm" class="dtc active"><div class="dg">'
+      + '<div class="df" style="grid-column:1/-1"><label>Definition</label><textarea class="ed" style="width:100%;min-height:52px;resize:vertical" data-upd-id="' + o.id + '" data-upd-layer="cdm" data-upd-field="def">' + o.def + '</textarea></div>'
+      + '<div class="df"><label>Business process</label><input class="ed" value="' + o.proc + '" data-upd-id="' + o.id + '" data-upd-layer="cdm" data-upd-field="proc"/></div>'
+      + '<div class="df"><label>Data owner</label><input class="ed" value="' + o.owner + '" data-upd-id="' + o.id + '" data-upd-layer="cdm" data-upd-field="owner"/></div>'
+      + '<div class="df"><label>NORA</label><select class="ed" data-upd-id="' + o.id + '" data-upd-layer="cdm" data-upd-field="nora">' + ['','Openbaar','Intern','Vertrouwelijk','Geheim'].map(function(v) { return '<option' + (o.nora===v?' selected':'') + '>' + v + '</option>'; }).join('') + '</select></div>'
+      + '<div class="df"><label>Criticality</label><select class="ed" data-upd-id="' + o.id + '" data-upd-layer="cdm" data-upd-field="crit">' + ['1','2','3','4','5'].map(function(v) { return '<option' + (o.crit===v?' selected':'') + '>' + v + '</option>'; }).join('') + '</select></div>'
+      + '</div>'
+      + '<div class="str">BIV <span style="font-size:10px;color:var(--ca);font-weight:400">⚡ auto-suggested</span></div>'
+      + '<div class="be">'
+      + '<div class="bs"><label>B</label><select data-biv-id="' + o.id + '" data-biv-k="b">' + bivOpts('b') + '</select></div>'
+      + '<div class="bs"><label>I</label><select data-biv-id="' + o.id + '" data-biv-k="i">' + bivOpts('i') + '</select></div>'
+      + '<div class="bs"><label>V</label><select data-biv-id="' + o.id + '" data-biv-k="v">' + bivOpts('v') + '</select></div>'
+      + '</div>'
+      + (o.rules ? '<div class="str">Business rules</div><div style="font-size:13px;line-height:1.6;white-space:pre-wrap;background:var(--cbg2);padding:10px 12px;border-radius:var(--r)">' + o.rules + '</div>' : '')
+      + '</div>'
+      + '<div id="dr" class="dtc">' + (o.relations.length ? o.relations.map(function(r) { return '<div class="ri"><span class="rt">' + r.type + '</span><span style="flex:1">' + o.name + ' → ' + r.to + '</span><span style="color:var(--cm);font-size:11px">' + (r.mult||'') + '</span></div>'; }).join('') : '<p style="color:var(--cm);font-size:13px">No relations defined.</p>') + '<div class="nr">UML: Association, Aggregation ◇, Composition ◆, Generalization △, Dependency - -> · DMBOK §5.3</div></div>'
+      + '<div id="dl" class="dtc">' + (linked.length ? linked.map(function(x) { return '<div class="ri"><span class="rt">Realization</span><span style="flex:1">' + x.name + '</span><button class="btn sm" data-pick="' + x.id + '" style="margin-left:4px">View</button></div>'; }).join('') : '<p style="font-size:13px;color:var(--cm)">No LDM entities linked yet.</p>') + '<div class="nr">DMBOK §5: One CDM object decomposes into multiple LDM entities.</div></div>'
+      + '<div id="drf" class="dtc"><div class="nr" style="border-color:var(--cp)"><strong>DMBOK</strong>: Business Object = conceptual entity, business language, technology-agnostic (§5.2).</div><div class="nr" style="margin-top:6px;border-color:var(--cte)"><strong>NORA</strong>: Data objects traceable to ArchiMate Business Layer. BIV required at conceptual level.</div></div>'
+      + '</div>';
+  } else if (e) {
+    var lk = CDM.find(function(c) { return c.name === e.cdmLink; });
+    el.innerHTML = '<div class="dp">'
+      + '<div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px">'
+      + '<div><h2>' + e.name + '</h2><div class="sub"><span class="badge bl">LDM — Data Object</span> ' + (lk ? 'Realizes: <strong>' + lk.name + '</strong>' : 'No CDM link') + '</div></div>'
+      + '<button class="btn sm dn" data-del-ldm="' + e.id + '"><i class="ti ti-trash"></i></button></div>'
+      + '<div class="dtr"><span class="dt active" data-tab="lm">Attributes</span><span class="dt" data-tab="lr">Relations</span><span class="dt" data-tab="lc">CDM link</span></div>'
+      + '<div id="lm" class="dtc active"><div class="df" style="margin-bottom:10px"><label>Definition</label><textarea class="ed" style="width:100%;min-height:48px;resize:vertical" data-upd-id="' + e.id + '" data-upd-layer="ldm" data-upd-field="def">' + e.def + '</textarea></div>'
+      + (e.attrs.length ? '<table class="etb"><thead><tr><th>Attribute</th><th>Type</th><th>Format</th></tr></thead><tbody>' + e.attrs.map(function(a) { return '<tr><td>' + a.name + '</td><td><span class="tag">' + a.type + '</span></td><td style="color:var(--cm)">' + (a.fmt||'—') + '</td></tr>'; }).join('') + '</tbody></table>' : '<p style="font-size:13px;color:var(--cm)">No attributes defined.</p>')
+      + '</div>'
+      + '<div id="lr" class="dtc">' + (e.relations.length ? e.relations.map(function(r) { return '<div class="ri"><span class="rt">' + r.type + '</span><span style="flex:1">' + e.name + ' → ' + r.to + '</span></div>'; }).join('') : '<p style="color:var(--cm);font-size:13px">No relations.</p>') + '</div>'
+      + '<div id="lc" class="dtc">' + (lk ? '<div class="ri"><span class="rt">Realization</span><span style="flex:1">' + e.name + ' → ' + lk.name + '</span><button class="btn sm" data-pick="' + lk.id + '" style="margin-left:4px">View CDM</button></div><div class="dg" style="margin-top:10px"><div class="df"><label>CDM owner</label><div>' + (lk.owner||'—') + '</div></div><div class="df"><label>Criticality</label><span class="cb2" style="background:' + ({1:'#3B6D11',2:'#639922',3:'#BA7517',4:'#D85A30',5:'#A32D2D'}[lk.crit]||'#888') + ';display:inline-flex">' + (lk.crit||3) + '</span></div><div class="df"><label>BIV</label><div class="bps"><span class="bp bb">B' + lk.biv.b + '</span><span class="bp bi">I' + lk.biv.i + '</span><span class="bp bv">V' + lk.biv.v + '</span></div></div><div class="df"><label>NORA</label><div>' + (lk.nora||'—') + '</div></div></div>' : '<p style="font-size:13px;color:var(--cm)">No CDM link set.</p>')
+      + '</div>'
+      + '</div>';
+  }
+
+  // Wire detail events
+  el.querySelectorAll('.dt[data-tab]').forEach(function(tab) {
+    tab.addEventListener('click', function() {
+      var p = this.closest('.dp');
+      p.querySelectorAll('.dt').forEach(function(t) { t.classList.remove('active'); });
+      p.querySelectorAll('.dtc').forEach(function(t) { t.classList.remove('active'); });
+      this.classList.add('active');
+      var tc = p.querySelector('#' + this.dataset.tab);
+      if (tc) tc.classList.add('active');
+    });
+  });
+  el.querySelectorAll('[data-upd-id]').forEach(function(inp) {
+    inp.addEventListener('change', function() {
+      var arr = this.dataset.updLayer === 'cdm' ? CDM : LDM;
+      var obj = arr.find(function(x) { return x.id === inp.dataset.updId; });
+      if (obj) { obj[inp.dataset.updField] = inp.value; renderAll(); }
+    });
+  });
+  el.querySelectorAll('[data-biv-id]').forEach(function(sel) {
+    sel.addEventListener('change', function() {
+      var obj = CDM.find(function(x) { return x.id === sel.dataset.bivId; });
+      if (obj) { obj.biv[sel.dataset.bivK] = +sel.value; renderAll(); }
+    });
+  });
+  el.querySelectorAll('[data-del-cdm]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      if (!confirm('Delete?')) return;
+      CDM = CDM.filter(function(x) { return x.id !== btn.dataset.delCdm; });
+      selId = null; $('da').innerHTML = ''; renderAll();
+    });
+  });
+  el.querySelectorAll('[data-del-ldm]').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      if (!confirm('Delete?')) return;
+      LDM = LDM.filter(function(x) { return x.id !== btn.dataset.delLdm; });
+      selId = null; $('da').innerHTML = ''; renderAll();
+    });
+  });
+  el.querySelectorAll('[data-pick]').forEach(function(btn) {
+    btn.addEventListener('click', function() { pick(btn.dataset.pick); });
+  });
+}
+
+// ── Save / Export JSON ────────────────────────────────────────────────────────
+function buildSession() {
+  return { version: 1, savedAt: new Date().toISOString(), isSample: isSample, cdm: CDM, ldm: LDM };
+}
+
+function showJSONModal(title, subtitle, json, filename) {
+  var old = document.getElementById('json-modal');
+  if (old) old.remove();
+  var modal = document.createElement('div');
+  modal.id = 'json-modal';
+  modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px';
+  var box = document.createElement('div');
+  box.style.cssText = 'background:var(--cbg);border-radius:12px;padding:20px;width:100%;max-width:660px;max-height:86vh;display:flex;flex-direction:column;gap:12px;box-shadow:0 8px 32px rgba(0,0,0,.3)';
+  var hdr = document.createElement('div');
+  hdr.style.cssText = 'display:flex;align-items:flex-start;justify-content:space-between;gap:8px';
+  hdr.innerHTML = '<div><div style="font-size:15px;font-weight:500;color:var(--ct)">' + title + '</div>'
+    + '<div style="font-size:12px;color:var(--cm);margin-top:3px">' + subtitle + '</div></div>'
+    + '<button id="json-close" style="background:none;border:none;font-size:18px;cursor:pointer;color:var(--cm);padding:2px 6px">&#10005;</button>';
+  var stats = document.createElement('div');
+  stats.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap';
+  stats.innerHTML = '<span style="font-size:12px;padding:4px 10px;border-radius:9px;background:color-mix(in srgb,var(--cp) 12%,transparent);color:var(--cp)">' + CDM.length + ' CDM business objects</span>'
+    + '<span style="font-size:12px;padding:4px 10px;border-radius:9px;background:color-mix(in srgb,var(--cte) 12%,transparent);color:var(--cte)">' + LDM.length + ' LDM data objects</span>';
+  var instr = document.createElement('div');
+  instr.style.cssText = 'font-size:12px;color:var(--cm);padding:8px 12px;background:var(--cbg2);border-radius:8px;border-left:3px solid var(--cp);line-height:1.6';
+  instr.innerHTML = '<strong style="color:var(--ct)">To save:</strong> Click <strong>Copy to clipboard</strong> → paste in a text editor → save as <code>' + filename + '</code><br>'
+    + '<strong style="color:var(--ct)">To reload:</strong> Click <strong>Load</strong> in the toolbar and select that file.';
+  var ta = document.createElement('textarea');
+  ta.readOnly = true;
+  ta.style.cssText = 'flex:1;min-height:260px;font-family:monospace;font-size:11px;line-height:1.5;padding:10px;border:.5px solid var(--cb);border-radius:8px;background:var(--cbg2);color:var(--ct);resize:none;width:100%';
+  var copyBtn = document.createElement('button');
+  copyBtn.className = 'btn pri';
+  copyBtn.style.cssText = 'flex:1;justify-content:center';
+  copyBtn.innerHTML = '<i class="ti ti-copy"></i> Copy to clipboard';
+  copyBtn.addEventListener('click', function() {
+    ta.select(); ta.setSelectionRange(0, 99999999);
+    var copied = function() {
+      copyBtn.innerHTML = '<i class="ti ti-check"></i> Copied!';
+      setTimeout(function() { copyBtn.innerHTML = '<i class="ti ti-copy"></i> Copy to clipboard'; }, 2500);
+    };
+    try { if (document.execCommand('copy')) { copied(); return; } } catch(e) {}
+    navigator.clipboard.writeText(json).then(copied).catch(function() {
+      showToast('Select all text and copy with Ctrl+C / Cmd+C', true);
+    });
+  });
+  var closeBtn = document.createElement('button');
+  closeBtn.className = 'btn'; closeBtn.style.cssText = 'flex:1;justify-content:center';
+  closeBtn.innerHTML = 'Close';
+  closeBtn.addEventListener('click', function() { modal.remove(); });
+  var btnRow = document.createElement('div');
+  btnRow.style.cssText = 'display:flex;gap:8px';
+  btnRow.appendChild(copyBtn); btnRow.appendChild(closeBtn);
+  box.appendChild(hdr); box.appendChild(stats); box.appendChild(instr); box.appendChild(ta); box.appendChild(btnRow);
+  modal.appendChild(box);
+  document.body.appendChild(modal);
+  document.getElementById('json-close').addEventListener('click', function() { modal.remove(); });
+  modal.addEventListener('click', function(e) { if (e.target === modal) modal.remove(); });
+  requestAnimationFrame(function() { ta.value = json; ta.scrollTop = 0; });
+}
+
+function saveSession() {
+  var json = JSON.stringify(buildSession(), null, 2);
+  showJSONModal('Save session', 'Copy and save as a .json file to reload later', json, 'data-management.json');
+}
+
+function exportJSON() {
+  var json = JSON.stringify(buildSession(), null, 2);
+  var name = 'data-management-' + new Date().toISOString().slice(0, 10) + '.json';
+  showJSONModal('Export JSON', 'Full session with all CDM &amp; LDM data · ' + name, json, name);
+}
+
+function loadSession(e) {
+  var file = e.target.files[0]; if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    try {
+      var s = JSON.parse(ev.target.result);
+      if (!s.cdm || !s.ldm) throw new Error('Invalid session file.');
+      CDM = s.cdm; LDM = s.ldm;
+      isSample = s.isSample || { cdm: false, ldm: false };
+      selId = null; $('da').innerHTML = '';
+      renderAll();
+      showToast('Loaded: ' + file.name + ' (' + CDM.length + ' CDM, ' + LDM.length + ' LDM)');
+    } catch(err) { showToast('Could not load: ' + err.message, true); }
+  };
+  reader.readAsText(file, 'UTF-8');
+  e.target.value = '';
+}
+
+// ── Export CSV ────────────────────────────────────────────────────────────────
+function exportCSV() {
+  var rows = [['Name','Type','Definition','Process','Owner','Criticality','B','I','V','NORA','CDM link','Attributes','Relations','Business rules']];
+  CDM.forEach(function(o) {
+    rows.push([o.name,'CDM',o.def,o.proc,o.owner,o.crit,o.biv.b,o.biv.i,o.biv.v,o.nora,'',
+      (o.relations||[]).map(function(r) { return r.type+':'+r.to; }).join(';'), o.rules||'']);
+  });
+  LDM.forEach(function(e) {
+    rows.push([e.name,'LDM',e.def,'','','','','','','',e.cdmLink,
+      (e.attrs||[]).map(function(a) { return a.name+':'+a.type; }).join(';'),
+      (e.relations||[]).map(function(r) { return r.type+':'+r.to; }).join(';'),'']);
+  });
+  var csv = rows.map(function(r) { return r.map(function(c) { return '"' + String(c||'').replace(/"/g,'""') + '"'; }).join(','); }).join('\n');
+  var blob = new Blob([csv], { type: 'text/csv' });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href = url; a.download = 'data-dictionary.csv';
+  document.body.appendChild(a); a.click();
+  setTimeout(function() { URL.revokeObjectURL(url); document.body.removeChild(a); }, 500);
+}
+
+// ── Sample data ───────────────────────────────────────────────────────────────
+CDM = [
+  { id:'c1', name:'Customer', def:'Individual or legal entity with a commercial relationship.', proc:'Customer management', owner:'CRM owner', crit:'4', nora:'Vertrouwelijk', biv:{b:3,i:3,v:3}, rules:'A Customer must have at least one Contract.', relations:[{to:'Contract',type:'Composition',mult:'1..*'},{to:'Order',type:'Association',mult:'0..*'}] },
+  { id:'c2', name:'Contract', def:'Legally binding agreement with a Customer.', proc:'Contract management', owner:'Legal steward', crit:'5', nora:'Vertrouwelijk', biv:{b:3,i:3,v:3}, rules:'', relations:[] },
+  { id:'c3', name:'Order', def:'Confirmed request for products or services.', proc:'Order management', owner:'Order manager', crit:'3', nora:'Intern', biv:{b:2,i:3,v:2}, rules:'', relations:[] },
+  { id:'c4', name:'Product', def:'Good or service offered by the organisation.', proc:'Product management', owner:'Product owner', crit:'2', nora:'Openbaar', biv:{b:2,i:2,v:1}, rules:'', relations:[] }
+];
+LDM = [
+  { id:'l1', name:'CustomerProfile', cdmLink:'Customer', def:'Core identity attributes.', attrs:[{name:'customer_id',type:'UUID',fmt:'RFC 4122'},{name:'full_name',type:'String',fmt:'max 200'}], relations:[{to:'CustomerContact',type:'Composition',mult:'1..*'}] },
+  { id:'l2', name:'CustomerContact', cdmLink:'Customer', def:'Communication channels.', attrs:[{name:'channel',type:'Enum',fmt:'EMAIL|PHONE|POST'}], relations:[] },
+  { id:'l3', name:'OrderHeader', cdmLink:'Order', def:'Order identifying metadata.', attrs:[{name:'order_id',type:'UUID',fmt:'RFC 4122'},{name:'status',type:'Enum',fmt:'DRAFT|CONFIRMED|CLOSED'}], relations:[] }
+];
+
+// ── Wire all events after DOM ready ──────────────────────────────────────────
+var xmlInput = $('xml-input');
+if (xmlInput) {
+  xmlInput.addEventListener('change', function() {
+    var f = this.files[0]; if (f) readFile(f); this.value = '';
+  });
+}
+var ubXml = $('ub-xml');
+if (ubXml) {
+  ubXml.addEventListener('dragover', function(e) { e.preventDefault(); this.classList.add('drag'); });
+  ubXml.addEventListener('dragleave', function() { this.classList.remove('drag'); });
+  ubXml.addEventListener('drop', function(e) {
+    e.preventDefault(); this.classList.remove('drag');
+    var f = e.dataTransfer.files[0]; if (f) readFile(f);
+  });
+}
+var btnClearFile = $('btn-clear-file');
+if (btnClearFile) btnClearFile.addEventListener('click', clearFile);
+
+$('pb-both').addEventListener('click', plotXML);
+$('btn-save').addEventListener('click', saveSession);
+$('btn-export-json').addEventListener('click', exportJSON);
+$('btn-csv').addEventListener('click', exportCSV);
+$('load-input').addEventListener('change', loadSession);
+$('tab-model').addEventListener('click', function() { setTab(false); });
+$('tab-dict').addEventListener('click', function() { setTab(true); });
+$('bg').addEventListener('click', function() { setVM('graph'); });
+$('bt').addEventListener('click', function() { setVM('table'); });
+$('btn-add-cdm').addEventListener('click', addCDM);
+$('btn-add-ldm').addEventListener('click', addLDM);
+$('btn-add-attr').addEventListener('click', addAttr);
+$('c-c').addEventListener('change', function() {
+  var s = suggestBIV(this.value);
+  $('c-b').value = s.b; $('c-i').value = s.i; $('c-v').value = s.v;
+});
+$('si').addEventListener('input', renderAll);
+$('fc').addEventListener('change', renderAll);
+$('ft').addEventListener('change', renderAll);
+$('dict-search').addEventListener('input', renderDictionary);
+$('dict-ft').addEventListener('change', renderDictionary);
+$('dict-fc').addEventListener('change', renderDictionary);
+$('dict-nora').addEventListener('change', renderDictionary);
+
+document.querySelectorAll('.sh').forEach(function(sh) {
+  sh.addEventListener('click', function() { toggleS(this); });
+});
+
+renderAll();
+
+})(); // end IIFE
+</script>
+</body>
+</html>
